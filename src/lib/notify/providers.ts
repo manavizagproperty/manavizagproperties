@@ -20,7 +20,10 @@ export function emailLayout(title: string, bodyHtml: string, link?: string): str
     : "";
   return `<!doctype html><html><body style="margin:0;background:#F5FAF9;font-family:Manrope,Segoe UI,Arial,sans-serif;color:#06201B">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px">
-<div style="font-weight:800;font-size:18px;margin-bottom:20px">${SITE.name}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:20px"><tr>
+<td style="padding-right:10px;vertical-align:middle"><img src="${siteUrl}/logo-96.png" width="40" height="40" alt="" style="display:block;border:0"></td>
+<td style="font-weight:800;font-size:18px;vertical-align:middle">${SITE.name}</td>
+</tr></table>
 <div style="background:#fff;border:1px solid #DCE8E5;border-radius:16px;padding:28px">
 <h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(title)}</h1>
 <div style="font-size:15px;line-height:1.6;color:#2C4540">${bodyHtml}</div>${button}

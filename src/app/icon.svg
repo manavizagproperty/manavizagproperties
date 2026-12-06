@@ -1,1 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#A8E0D6"/><path d="M10.5 19.6 20 11.8l9.5 7.8v8.2c0 .7-.5 1.2-1.2 1.2H23v-6.2h-6V29h-5.3c-.7 0-1.2-.5-1.2-1.2z" fill="#06201B"/><path d="M8.5 33.2c2.9 0 2.9-1.8 5.8-1.8s2.9 1.8 5.8 1.8 2.9-1.8 5.8-1.8 2.9 1.8 5.8 1.8" stroke="#D9826F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="428" viewBox="12 25 428 428" role="img" aria-labelledby="title">
+  <title id="title">Mana Vizag Properties</title>
+  <defs>
+    <clipPath id="map-tile">
+      <rect x="14.5" y="28.5" width="423.5" height="421" rx="79"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#map-tile)">
+    <!-- Original dark green map and mint land parcel -->
+    <rect x="14.5" y="28.5" width="423.5" height="421" fill="#052F24"/>
+    <path d="M257 372 L438 279 V450 H258 Z" fill="#90D9CC"/>
+    <!-- Original street network -->
+    <g fill="#EFF8F7">
+      <path d="M14 209 H69 L166 28 H194 L90 221 L143 335 L121 348 L69 233 H14 Z"/>
+      <path d="M288 28 H314 L373 181 L350 194 Z"/>
+      <path d="M14 410 L438 130 V158 L27 431 Z"/>
+      <path d="M234 360 L438 253 V280 L258 373 V450 H234 Z"/>
+    </g>
+    <!-- White keyline around the coral location pin -->
+    <path fill="#EFF8F7" d="M224.5 101 C279 101 323 143 323 199 C323 241 292 276 268 310 L235.5 365 C230 373 221 372 216 365 L166 299 C140 264 126 234 126 199 C126 143 170 101 224.5 101 Z"/>
+    <!-- Coral pin -->
+    <path fill="#DE7C66" d="M224.5 113 C272 113 311 151 311 201 C311 233 294 261 271 293 L226.5 356 L179 293 C155 261 138 233 138 201 C138 151 177 113 224.5 113 Z"/>
+    <!-- Property window on the light pin interior -->
+    <path fill="#EFF8F7" d="M224.5 134 C261 134 290 164 290 201 C290 231 269 256 244 286 L228 303 Q225 307 221 303 L205 285 C179 257 159 230 159 201 C159 164 188 134 224.5 134 Z"/>
+    <g fill="#052F24">
+      <rect x="193.5" y="172" width="27.5" height="25.5" rx="1.2"/>
+      <rect x="231" y="172" width="25" height="25.5" rx="1.2"/>
+      <rect x="193.5" y="208" width="27.5" height="25.5" rx="1.2"/>
+      <rect x="231" y="208" width="25" height="25.5" rx="1.2"/>
+    </g>
+  </g>
+</svg>

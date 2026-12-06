@@ -126,11 +126,9 @@ export function Pagination({ page, pages, hrefFor }: { page: number; pages: numb
 export function Logo({ className, withText = true }: { className?: string; withText?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg viewBox="0 0 40 40" className="size-9 shrink-0" aria-hidden>
-        <rect width="40" height="40" rx="12" fill="#A8E0D6" />
-        <path d="M10.5 19.6 20 11.8l9.5 7.8v8.2c0 .7-.5 1.2-1.2 1.2H23v-6.2h-6V29h-5.3c-.7 0-1.2-.5-1.2-1.2z" fill="#06201B" />
-        <path d="M8.5 33.2c2.9 0 2.9-1.8 5.8-1.8s2.9 1.8 5.8 1.8 2.9-1.8 5.8-1.8 2.9 1.8 5.8 1.8" stroke="#D9826F" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      </svg>
+      {/* Brand mark (public/logo.svg). A plain <img> keeps the SVG's internal ids out of the page and lets the browser cache it. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.svg" alt={withText ? "" : "Mana Vizag Properties"} width={40} height={40} className="size-10 shrink-0" decoding="async" />
       {withText && (
         <span className="leading-none">
           <span className="block text-[15px] font-extrabold tracking-tight">Mana Vizag</span>

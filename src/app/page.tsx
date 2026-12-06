@@ -81,7 +81,7 @@ export default async function HomePage() {
     "@type": "Organization",
     name: SITE.name,
     url: SITE.url,
-    logo: `${SITE.url}/icon.svg`,
+    logo: `${SITE.url}/logo-512.png`,
     areaServed: { "@type": "City", name: "Visakhapatnam" },
     ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL || process.env.NEXT_PUBLIC_CONTACT_PHONE
       ? {
