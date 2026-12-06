@@ -49,5 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       u(`/plots-for-sale-in-${l.slug}`, 0.6),
     ]);
   const listings = props.map((p) => u(propertyHref(p), 0.7, p.updatedAt));
-  return [...staticPages, ...landing, ...localityPages, ...listings];
+  // De-duplicate (e.g. a landing page that is also a type alias) so each URL is listed once.
+  const seen = new Set<string>();
+  return [...staticPages, ...landing, ...localityPages, ...listings].filter((e) => !seen.has(e.url) && Boolean(seen.add(e.url)));
 }
