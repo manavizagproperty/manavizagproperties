@@ -50,6 +50,8 @@ export const PARKING_LABEL = {
 } as const;
 
 export const AREA_UNIT_LABEL = { sqft: "Sq. Ft.", sqyd: "Sq. Yards", sqm: "Sq. Meters", acre: "Acres" } as const;
+/** Short form for rates, e.g. ₹43,000 / sq. yd */
+export const AREA_UNIT_SHORT = { sqft: "sq. ft", sqyd: "sq. yd", sqm: "sq. m", acre: "acre" } as const;
 export const AREA_TO_SQFT = { sqft: 1, sqyd: 9, sqm: 10.7639, acre: 43560 } as const;
 
 export const USAGE_LABEL = {

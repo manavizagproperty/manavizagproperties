@@ -4,7 +4,7 @@ import { BedDouble, CalendarPlus, MapPin, Ruler, X } from "lucide-react";
 import Link from "next/link";
 import { PRICE_SUFFIX } from "@/lib/constants";
 import type { MapMarker } from "@/lib/data/properties";
-import { cn, formatPrice, propertyHref } from "@/lib/format";
+import { cn, formatINR, formatPrice, plotRate, propertyHref } from "@/lib/format";
 import { areaLabel, purposeBadge } from "../property/property-card";
 import { PropertyImage } from "../property/property-image";
 import { FavouriteButton } from "../property/shortlist-buttons";
@@ -14,6 +14,7 @@ import { SampleNotice } from "../ui/misc";
 export function MapPreviewCard({ m, onClose, onSchedule }: { m: MapMarker; onClose: () => void; onSchedule: () => void }) {
   const badge = purposeBadge(m);
   const area = areaLabel(m);
+  const rate = plotRate(m);
   const href = propertyHref(m);
   return (
     <div className="pointer-events-auto w-full max-w-[26rem] animate-fade-up overflow-hidden rounded-2xl border border-line bg-s1 shadow-[var(--shadow-lift)]" role="dialog" aria-label={m.title}>
@@ -31,10 +32,17 @@ export function MapPreviewCard({ m, onClose, onSchedule }: { m: MapMarker; onClo
               <X size={16} />
             </button>
           </div>
-          <p className="mt-1 text-lg font-extrabold tabular-nums leading-tight">
-            {formatPrice(m.price)}
-            <span className="text-xs font-semibold text-muted">{PRICE_SUFFIX[m.purpose]}</span>
-          </p>
+          {rate ? (
+            <p className="mt-1 text-lg font-extrabold tabular-nums leading-tight">
+              {formatINR(rate.amount)}
+              <span className="text-xs font-semibold text-muted"> / {rate.unit} · {formatPrice(m.price)} total</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-lg font-extrabold tabular-nums leading-tight">
+              {formatPrice(m.price)}
+              <span className="text-xs font-semibold text-muted">{PRICE_SUFFIX[m.purpose]}</span>
+            </p>
+          )}
           <Link href={href} className="line-clamp-1 text-sm font-bold hover:text-accent">
             {m.title}
           </Link>

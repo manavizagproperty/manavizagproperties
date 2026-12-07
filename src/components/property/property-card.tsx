@@ -2,7 +2,7 @@ import { Bath, BadgeCheck, BedDouble, Camera, MapPin, Ruler } from "lucide-react
 import Link from "next/link";
 import { PRICE_SUFFIX } from "@/lib/constants";
 import type { PropertyCard as Card } from "@/lib/data/properties";
-import { cn, formatArea, formatPlotArea, formatPrice, propertyHref } from "@/lib/format";
+import { cn, formatArea, formatINR, formatPlotArea, formatPrice, plotRate, propertyHref } from "@/lib/format";
 import { SampleNotice } from "../ui/misc";
 import { PropertyImage } from "./property-image";
 import { CompareButton, FavouriteButton } from "./shortlist-buttons";
@@ -35,6 +35,7 @@ export function PropertyCard({
   const href = propertyHref(p);
   const badge = purposeBadge(p);
   const area = areaLabel(p);
+  const rate = plotRate(p);
   const excerpt = p.excerpt.split("\n")[0];
   return (
     <article
@@ -74,10 +75,18 @@ export function PropertyCard({
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[1.35rem] font-extrabold leading-tight tabular-nums">
-            {formatPrice(p.price)}
-            {PRICE_SUFFIX[p.purpose] && <span className="text-sm font-semibold text-muted">{PRICE_SUFFIX[p.purpose]}</span>}
-          </p>
+          {rate ? (
+            <p className="text-[1.35rem] font-extrabold leading-tight tabular-nums">
+              {formatINR(rate.amount)}
+              <span className="text-sm font-semibold text-muted"> / {rate.unit}</span>
+              <span className="block text-xs font-semibold text-subtle">{formatPrice(p.price)} total</span>
+            </p>
+          ) : (
+            <p className="text-[1.35rem] font-extrabold leading-tight tabular-nums">
+              {formatPrice(p.price)}
+              {PRICE_SUFFIX[p.purpose] && <span className="text-sm font-semibold text-muted">{PRICE_SUFFIX[p.purpose]}</span>}
+            </p>
+          )}
           {p.isVerified && (
             <span className="badge badge-verified mt-1" title="Verified by Mana Vizag Properties">
               <BadgeCheck size={13} /> Verified

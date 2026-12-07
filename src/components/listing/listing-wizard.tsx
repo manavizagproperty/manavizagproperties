@@ -21,7 +21,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AREA_TO_SQFT, AREA_UNIT_LABEL, FACING_LABEL, FURNISHING_LABEL, LISTED_BY_LABEL, PARKING_LABEL, USAGE_LABEL } from "@/lib/constants";
+import { AREA_TO_SQFT, AREA_UNIT_LABEL, AREA_UNIT_SHORT, FACING_LABEL, FURNISHING_LABEL, LISTED_BY_LABEL, PARKING_LABEL, USAGE_LABEL } from "@/lib/constants";
 import { api, ApiError, errorMessage } from "@/lib/client/api";
 import { cn, formatINR, formatPrice, normalizePhone, propertyHref } from "@/lib/format";
 import { FIELD_STEP, isLandCategory } from "@/lib/validation/listing";
@@ -290,6 +290,8 @@ export function ListingWizard({
 
   const areaSqft = d.builtUpArea ?? (d.plotArea ? Math.round(d.plotArea * AREA_TO_SQFT[d.plotAreaUnit]) : null);
   const perSqft = d.purpose === "sale" && d.price && areaSqft ? Math.round(d.price / areaSqft) : null;
+  // Plots and land are quoted per unit of plot area (e.g. per sq. yard), the way sellers price them.
+  const landRate = isLand && d.purpose === "sale" && d.price && d.plotArea ? Math.round(d.price / d.plotArea) : null;
 
   const validate = (s: number): Record<string, string> => {
     const e: Record<string, string> = {};
@@ -757,9 +759,15 @@ export function ListingWizard({
                 <>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <NumField id="w-price" label="Expected selling price (₹)" value={d.price} onChange={(price) => set({ price })} error={errors.price} hint={d.price ? `${formatPrice(d.price)} · ${formatINR(d.price)}` : undefined} required />
-                    <Field label="Price per sq. ft." htmlFor="w-pps" hint="Calculated from the price and area">
-                      <input id="w-pps" className="input bg-s2" readOnly value={perSqft ? `${formatINR(perSqft)} / sq.ft` : "—"} />
-                    </Field>
+                    {isLand ? (
+                      <Field label={`Price per ${AREA_UNIT_SHORT[d.plotAreaUnit]}`} htmlFor="w-pps" hint="Calculated from the price and plot area">
+                        <input id="w-pps" className="input bg-s2" readOnly value={landRate ? `${formatINR(landRate)} / ${AREA_UNIT_SHORT[d.plotAreaUnit]}` : "—"} />
+                      </Field>
+                    ) : (
+                      <Field label="Price per sq. ft." htmlFor="w-pps" hint="Calculated from the price and area">
+                        <input id="w-pps" className="input bg-s2" readOnly value={perSqft ? `${formatINR(perSqft)} / sq.ft` : "—"} />
+                      </Field>
+                    )}
                   </div>
                   <div>
                     <p className="field-label">Price type</p>

@@ -23,7 +23,7 @@ import {
 } from "@/lib/constants";
 import { db, t } from "@/lib/db";
 import { codeFromSlug, getPropertyRowByCode, getSimilarProperties } from "@/lib/data/properties";
-import { cn, formatArea, formatDate, formatINR, formatPlotArea, formatPrice, propertyHref } from "@/lib/format";
+import { cn, formatArea, formatDate, formatINR, formatPlotArea, formatPrice, plotRate, propertyHref } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -82,6 +82,7 @@ export default async function PropertyPage({ params }: Props) {
   const badge = purposeBadge(p);
   const area = formatArea(p.builtUpArea);
   const plot = formatPlotArea(p.plotArea, p.plotAreaUnit);
+  const rate = plotRate({ ...p, hasBedrooms: row.hasBedrooms });
   const purposeWord = p.purpose === "sale" ? "Buy" : p.purpose === "rent" ? "Rent" : "Lease";
   const address = p.showExactAddress && p.addressLine ? `${p.addressLine}, ${row.localityName}, Visakhapatnam${p.pinCode ? ` – ${p.pinCode}` : ""}` : null;
 
@@ -91,7 +92,7 @@ export default async function PropertyPage({ params }: Props) {
     ["Listing purpose", purposeWord],
     ["New / Resale", p.purpose === "sale" && p.saleType ? (p.saleType === "new" ? "New property" : "Resale") : null],
     [p.purpose === "sale" ? "Total price" : p.purpose === "rent" ? "Monthly rent" : "Lease amount (per month)", formatINR(p.price)],
-    ["Price per sq.ft", p.pricePerSqft ? formatINR(p.pricePerSqft) : null],
+    rate ? [`Price per ${rate.unit}`, formatINR(rate.amount)] : ["Price per sq.ft", p.pricePerSqft ? formatINR(p.pricePerSqft) : null],
     ["Price negotiable", p.purpose === "sale" ? (p.priceNegotiable ? "Yes" : "Fixed") : null],
     ["Security deposit", p.securityDeposit != null ? formatINR(p.securityDeposit) : null],
     ["Maintenance", p.maintenanceCharges != null ? `${formatINR(p.maintenanceCharges)} / month` : null],
@@ -317,7 +318,8 @@ export default async function PropertyPage({ params }: Props) {
               localityName: row.localityName,
               purpose: p.purpose,
               price: p.price,
-              pricePerSqft: p.pricePerSqft,
+              pricePerSqft: rate ? null : p.pricePerSqft,
+              rate: rate ? { amount: rate.amount, unit: rate.unit, area: plot } : null,
               negotiable: p.priceNegotiable,
               listingCode: p.listingCode,
             }}

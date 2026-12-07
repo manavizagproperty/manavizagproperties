@@ -81,7 +81,8 @@ async function resolve(d: ListingInput, actor: SessionUser, existing: Property |
       categoryId: cat.id,
       listedBy: d.listedBy,
       price: d.price,
-      pricePerSqft: isSale && areaForRate && d.price ? Math.round(d.price / areaForRate) : null,
+      // Plots and land are quoted per unit of plot area (shown from price ÷ plot area), so no per-sq.ft rate is stored for them.
+      pricePerSqft: isSale && !isLandCategory(cat) && areaForRate && d.price ? Math.round(d.price / areaForRate) : null,
       priceNegotiable: d.priceNegotiable,
       securityDeposit: isRent ? (d.securityDeposit ?? null) : null,
       maintenanceCharges: isRent || isLease ? (d.maintenanceCharges ?? null) : null,

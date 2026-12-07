@@ -7,7 +7,7 @@ import { PropertyImage } from "@/components/property/property-image";
 import { EmptyState, SampleNotice } from "@/components/ui/misc";
 import { FACING_LABEL, FURNISHING_LABEL, MAX_COMPARE, PARKING_LABEL, POSSESSION_LABEL, PRICE_SUFFIX } from "@/lib/constants";
 import { db, t } from "@/lib/db";
-import { formatArea, formatINR, formatPlotArea, formatPrice, propertyHref } from "@/lib/format";
+import { formatArea, formatINR, formatPlotArea, formatPrice, plotRate, propertyHref } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Compare properties", robots: { index: false } };
 
@@ -19,7 +19,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   const rows = ids.length
     ? await db
-        .select({ p: t.properties, category: t.propertyCategories.name, locality: t.localities.name })
+        .select({ p: t.properties, category: t.propertyCategories.name, hasBedrooms: t.propertyCategories.hasBedrooms, locality: t.localities.name })
         .from(t.properties)
         .innerJoin(t.propertyCategories, eq(t.properties.categoryId, t.propertyCategories.id))
         .innerJoin(t.localities, eq(t.properties.localityId, t.localities.id))
@@ -61,10 +61,16 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   const rowsDef: [string, (r: (typeof ordered)[number]) => React.ReactNode][] = [
     ["Price", (r) => <b className="text-lg">{formatPrice(r.p.price)}{PRICE_SUFFIX[r.p.purpose]}</b>],
-    ["Price per sq.ft", (r) => (r.p.pricePerSqft ? formatINR(r.p.pricePerSqft) : "—")],
+    [
+      "Rate",
+      (r) => {
+        const rate = plotRate({ ...r.p, hasBedrooms: r.hasBedrooms });
+        return rate ? rate.label : r.p.pricePerSqft ? `${formatINR(r.p.pricePerSqft)} / sq. ft` : "—";
+      },
+    ],
     ["Location", (r) => `${r.locality}, Visakhapatnam`],
     ["Property type", (r) => r.category],
-    ["Purpose", (r) => (r.p.purpose === "sale" ? `Sale · ${r.p.saleType === "new" ? "New" : "Resale"}` : r.p.purpose === "rent" ? "Rent" : "Lease")],
+    ["Purpose", (r) => (r.p.purpose === "sale" ? (r.p.saleType ? `Sale · ${r.p.saleType === "new" ? "New" : "Resale"}` : "Sale") : r.p.purpose === "rent" ? "Rent" : "Lease")],
     ["Built-up area", (r) => formatArea(r.p.builtUpArea) ?? "—"],
     ["Plot area", (r) => formatPlotArea(r.p.plotArea, r.p.plotAreaUnit) ?? "—"],
     ["Bedrooms", (r) => (r.p.bedrooms != null ? `${r.p.bedrooms}${r.p.bhk ? ` (${r.p.bhk} BHK)` : ""}` : "—")],

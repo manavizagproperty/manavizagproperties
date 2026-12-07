@@ -1,5 +1,5 @@
 // Client-safe formatting helpers.
-import { AREA_UNIT_LABEL, PRICE_SUFFIX, type Purpose } from "./constants";
+import { AREA_UNIT_LABEL, AREA_UNIT_SHORT, PRICE_SUFFIX, type Purpose } from "./constants";
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
@@ -46,6 +46,26 @@ export function formatPlotArea(value: number | null | undefined, unit: keyof typ
   if (!value || !unit) return null;
   const v = Number.isInteger(value) ? inr.format(value) : trimDecimals(value, 2);
   return `${v} ${AREA_UNIT_LABEL[unit]}`;
+}
+
+type AreaUnit = keyof typeof AREA_UNIT_LABEL;
+
+/**
+ * Plots and land for sale are quoted per unit of plot area, the way sellers price them (e.g. ₹43,000 per sq. yard),
+ * so they show that rate rather than a per-sq.ft figure. Buildings (anything with bedrooms or a built-up area) return null.
+ */
+export function plotRate(p: {
+  purpose: Purpose;
+  price: number;
+  hasBedrooms: boolean;
+  builtUpArea: number | null;
+  plotArea: number | null;
+  plotAreaUnit: AreaUnit | null;
+}): { amount: number; unit: string; label: string } | null {
+  if (p.purpose !== "sale" || p.hasBedrooms || p.builtUpArea || !p.plotArea || !p.plotAreaUnit) return null;
+  const amount = Math.round(p.price / p.plotArea);
+  const unit = AREA_UNIT_SHORT[p.plotAreaUnit];
+  return { amount, unit, label: `${formatINR(amount)} / ${unit}` };
 }
 
 export function formatNumber(n: number | null | undefined): string {

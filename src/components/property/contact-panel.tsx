@@ -13,7 +13,18 @@ import { CompareButton, FavouriteButton } from "./shortlist-buttons";
 import { VisitBookingModal } from "./visit-booking";
 
 export interface ContactPanelProps {
-  property: { id: string; title: string; localityName: string; purpose: Purpose; price: number; pricePerSqft: number | null; negotiable: boolean; listingCode: string };
+  property: {
+    id: string;
+    title: string;
+    localityName: string;
+    purpose: Purpose;
+    price: number;
+    pricePerSqft: number | null;
+    /** Plots and land: the quoted rate per unit of plot area */
+    rate?: { amount: number; unit: string; area: string | null } | null;
+    negotiable: boolean;
+    listingCode: string;
+  };
   contact: { name: string; listedBy: string; phone: string | null };
   available: boolean;
 }
@@ -93,15 +104,31 @@ export function ContactPanel({ property, contact, available }: ContactPanelProps
   return (
     <>
       <aside className="card p-5 lg:sticky lg:top-24" aria-label="Contact and enquiry">
-        <p className="text-3xl font-extrabold tabular-nums">
-          {formatPrice(property.price)}
-          <span className="text-base font-semibold text-muted">{PRICE_SUFFIX[property.purpose]}</span>
-        </p>
-        <p className="mt-0.5 text-sm text-muted">
-          {formatINR(property.price)}
-          {property.pricePerSqft ? ` · ${formatINR(property.pricePerSqft)}/sq.ft` : ""}
-          {property.negotiable ? " · Negotiable" : ""}
-        </p>
+        {property.rate ? (
+          <>
+            <p className="text-3xl font-extrabold tabular-nums">
+              {formatINR(property.rate.amount)}
+              <span className="text-base font-semibold text-muted"> / {property.rate.unit}</span>
+            </p>
+            <p className="mt-0.5 text-sm text-muted">
+              Total {formatINR(property.price)}
+              {property.rate.area ? ` for ${property.rate.area}` : ""}
+              {property.negotiable ? " · Negotiable" : ""}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-3xl font-extrabold tabular-nums">
+              {formatPrice(property.price)}
+              <span className="text-base font-semibold text-muted">{PRICE_SUFFIX[property.purpose]}</span>
+            </p>
+            <p className="mt-0.5 text-sm text-muted">
+              {formatINR(property.price)}
+              {property.pricePerSqft ? ` · ${formatINR(property.pricePerSqft)}/sq.ft` : ""}
+              {property.negotiable ? " · Negotiable" : ""}
+            </p>
+          </>
+        )}
 
         <div className="mt-5 flex items-center gap-3 rounded-2xl bg-s2 p-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint text-sm font-extrabold text-on">
