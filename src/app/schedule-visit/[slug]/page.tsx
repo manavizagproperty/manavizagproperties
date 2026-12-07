@@ -5,7 +5,7 @@ import { PropertyImage } from "@/components/property/property-image";
 import { VisitBookingForm } from "@/components/property/visit-booking";
 import { PRICE_SUFFIX } from "@/lib/constants";
 import { codeFromSlug, getPropertyRowByCode } from "@/lib/data/properties";
-import { formatPrice, propertyHref } from "@/lib/format";
+import { formatINR, formatPrice, plotRate, propertyHref } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Schedule a visit", robots: { index: false } };
 
@@ -15,6 +15,7 @@ export default async function ScheduleVisitPage({ params }: { params: Promise<{ 
   const row = code ? await getPropertyRowByCode(code) : null;
   if (!row || row.p.status !== "approved") notFound();
   const cover = row.images.find((i) => i.kind !== "floor_plan")?.url;
+  const rate = plotRate({ ...row.p, hasBedrooms: row.hasBedrooms });
   return (
     <div className="container-page grid max-w-5xl gap-8 py-10 lg:grid-cols-[1fr_1.3fr]">
       <div>
@@ -26,10 +27,17 @@ export default async function ScheduleVisitPage({ params }: { params: Promise<{ 
             <PropertyImage src={cover} alt={row.p.title} sizes="400px" />
           </div>
           <div className="p-4">
-            <p className="text-xl font-extrabold">
-              {formatPrice(row.p.price)}
-              <span className="text-sm text-muted">{PRICE_SUFFIX[row.p.purpose]}</span>
-            </p>
+            {rate ? (
+              <p className="text-xl font-extrabold">
+                {formatINR(rate.amount)}
+                <span className="text-sm text-muted"> / {rate.unit} · {formatPrice(row.p.price)} total</span>
+              </p>
+            ) : (
+              <p className="text-xl font-extrabold">
+                {formatPrice(row.p.price)}
+                <span className="text-sm text-muted">{PRICE_SUFFIX[row.p.purpose]}</span>
+              </p>
+            )}
             <p className="font-bold">{row.p.title}</p>
             <p className="text-sm text-muted">{row.localityName}, Visakhapatnam</p>
           </div>
