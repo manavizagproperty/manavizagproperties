@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!r) return { title: "Page not found" };
   const filters: SearchFilters = { ...EMPTY_FILTERS, ...r.parsed.filters };
   const { heading, total } = await loadSearchMeta(filters);
-  const description = `Browse ${total} ${heading.toLowerCase()} — verified details, photos, prices in ₹ and an interactive map. Enquire directly and schedule visits on Mana Vizag Properties.`;
+  const description = `${heading}: ${total} listing${total === 1 ? "" : "s"} with photos, prices in ₹ and an interactive map. Enquire directly and schedule visits on Mana Vizag Properties.`;
   return {
     title: heading,
     description,
