@@ -93,7 +93,8 @@ export default async function PropertyPage({ params }: Props) {
     ["New / Resale", p.purpose === "sale" && p.saleType ? (p.saleType === "new" ? "New property" : "Resale") : null],
     [p.purpose === "sale" ? "Total price" : p.purpose === "rent" ? "Monthly rent" : "Lease amount (per month)", formatINR(p.price)],
     rate ? [`Price per ${rate.unit}`, formatINR(rate.amount)] : ["Price per sq.ft", p.pricePerSqft ? formatINR(p.pricePerSqft) : null],
-    ["Price negotiable", p.purpose === "sale" ? (p.priceNegotiable ? "Yes" : "Fixed") : null],
+    // Shown only when the seller has said the price is negotiable; "not negotiable" is never assumed.
+    ["Price negotiable", p.purpose === "sale" && p.priceNegotiable ? "Yes" : null],
     ["Security deposit", p.securityDeposit != null ? formatINR(p.securityDeposit) : null],
     ["Maintenance", p.maintenanceCharges != null ? `${formatINR(p.maintenanceCharges)} / month` : null],
     ["Available from", p.availableFrom ? formatDate(p.availableFrom) : null],
