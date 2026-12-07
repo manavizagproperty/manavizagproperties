@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { VISIT_BOOKING_DAYS_AHEAD, slotLabel } from "@/lib/constants";
 import { api, ApiError, errorMessage } from "@/lib/client/api";
-import { cn, normalizePhone } from "@/lib/format";
-import { OtpVerify } from "../auth/otp-verify";
+import { cn, displayPhone, normalizePhone } from "@/lib/format";
 import { useSession, useToast } from "../providers";
 import { Field, Spinner } from "../ui/misc";
 import { Modal } from "../ui/modal";
@@ -36,17 +35,12 @@ export function VisitBookingForm({ property, onDone }: { property: BookablePrope
   const [slot, setSlot] = useState<string | null>(null);
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone?.replace("+91", "") ?? "");
-  const [email, setEmail] = useState(user?.email ?? "");
-  const [visitors, setVisitors] = useState(1);
-  const [message, setMessage] = useState("");
-  const [token, setToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ reference: string } | null>(null);
   const [reload, setReload] = useState(0);
 
   const normalized = normalizePhone(phone);
-  const accountVerified = Boolean(user?.phoneVerified && normalized && user.phone === normalized);
 
   useEffect(() => {
     let alive = true;
@@ -60,26 +54,15 @@ export function VisitBookingForm({ property, onDone }: { property: BookablePrope
     };
   }, [date, property.id, reload]);
 
+  // Open to everyone: name + mobile number is all it takes (no sign-in, no OTP).
   const submit = async () => {
     setError(null);
-    if (!name.trim()) return setError("Please enter your name.");
+    if (name.trim().length < 2) return setError("Please enter your name.");
     if (!normalized) return setError("Enter a valid 10-digit mobile number.");
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
-    if (!accountVerified && !token) return setError("Please verify your mobile number with the OTP.");
     setSubmitting(true);
     try {
       const res = await api<{ reference: string }>("/api/visits", {
-        body: {
-          propertyId: property.id,
-          visitDate: date,
-          timeSlot: slot,
-          visitorName: name.trim(),
-          phone: normalized,
-          email: email.trim() || null,
-          visitorsCount: visitors,
-          message: message.trim() || null,
-          verificationToken: token,
-        },
+        body: { propertyId: property.id, visitDate: date, timeSlot: slot, visitorName: name.trim(), phone: normalized },
       });
       setResult(res);
       setStep("done");
@@ -100,14 +83,14 @@ export function VisitBookingForm({ property, onDone }: { property: BookablePrope
         <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-mint text-on">
           <CalendarCheck size={26} />
         </div>
-        <h3 className="text-lg font-bold">Visit request sent</h3>
+        <h3 className="text-lg font-bold">Your visit is booked</h3>
         <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
-          {new Date(`${date}T00:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}, {slotLabel(slot!)}. The owner will
-          confirm, reschedule or decline — we&apos;ll notify you either way.
+          {new Date(`${date}T00:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}, {slotLabel(slot!)}. The owner or
+          agent will call you on {displayPhone(normalized)} to confirm the visit.
         </p>
         <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-s2 px-4 py-2 font-mono text-sm font-bold">Ref: {result.reference}</p>
         <div className="mt-5 flex justify-center gap-2">
-          <Link href={user ? "/dashboard/visits" : `/track?ref=${result.reference}`} className="btn btn-primary">
+          <Link href={user ? "/dashboard/visits" : `/track?ref=${result.reference}&phone=${normalized?.slice(3) ?? ""}`} className="btn btn-primary">
             Track status
           </Link>
           {onDone && (
@@ -189,64 +172,46 @@ export function VisitBookingForm({ property, onDone }: { property: BookablePrope
         <ChevronLeft size={16} />
         {new Date(`${date}T00:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })} · {slotLabel(slot!)}
       </button>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Your name" htmlFor="vb-name" required>
-          <input id="vb-name" className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-        </Field>
-        <Field label="Mobile number" htmlFor="vb-phone" required>
-          <div className="flex">
-            <span className="grid place-items-center rounded-l-xl border border-r-0 border-line bg-s2 px-3 text-sm font-semibold text-muted">+91</span>
-            <input
-              id="vb-phone"
-              className="input rounded-l-none"
-              inputMode="tel"
-              autoComplete="tel-national"
-              value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                setToken(null);
-              }}
-              placeholder="98xxxxxxxx"
-            />
-          </div>
-        </Field>
-        <Field label="Email" htmlFor="vb-email" hint="For booking updates">
-          <input id="vb-email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        </Field>
-        <Field label="Number of visitors" htmlFor="vb-visitors">
-          <select id="vb-visitors" className="input" value={visitors} onChange={(e) => setVisitors(Number(e.target.value))}>
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-      <Field label="Message (optional)" htmlFor="vb-msg">
-        <textarea id="vb-msg" className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Anything the owner should know?" maxLength={1000} />
-      </Field>
-      <div>
-        <p className="field-label">Mobile verification</p>
-        <OtpVerify
-          target={normalized ?? ""}
-          purpose="verify_contact"
-          disabled={!normalized}
-          verified={accountVerified || Boolean(token)}
-          label={normalized ? `Send OTP to +91 ${normalized.slice(3)}` : "Enter your mobile number to verify"}
-          onVerified={(r) => setToken(r.verificationToken ?? null)}
-        />
-      </div>
-      {error && (
-        <p className="text-sm font-medium text-danger" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="button" className="btn btn-cta w-full" onClick={submit} disabled={submitting}>
-        {submitting && <Spinner size={16} />} Request visit
-      </button>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Your name" htmlFor="vb-name" required>
+            <input id="vb-name" className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} />
+          </Field>
+          <Field label="Mobile number" htmlFor="vb-phone" required>
+            <div className="flex">
+              <span className="grid place-items-center rounded-l-xl border border-r-0 border-line bg-s2 px-3 text-sm font-semibold text-muted">+91</span>
+              <input
+                id="vb-phone"
+                className="input rounded-l-none"
+                inputMode="tel"
+                autoComplete="tel-national"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="98xxxxxxxx"
+                maxLength={15}
+              />
+            </div>
+          </Field>
+        </div>
+        {error && (
+          <p className="text-sm font-medium text-danger" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-cta w-full" disabled={submitting}>
+          {submitting && <Spinner size={16} />} Book visit
+        </button>
+      </form>
       <p className="flex gap-2 text-xs text-subtle">
-        <Info size={14} className="mt-0.5 shrink-0" />A visit request is not a booking, reservation or purchase agreement. The owner or agent will confirm, reschedule or decline it.
+        <Info size={14} className="mt-0.5 shrink-0" />
+        No sign-in needed. The owner or agent will call you to confirm the visit. Booking a visit holds the time slot only — it is not a reservation or purchase
+        agreement for the property.
       </p>
     </div>
   );

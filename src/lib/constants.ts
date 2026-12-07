@@ -76,7 +76,7 @@ export const LISTING_STATUS_LABEL = {
 } as const;
 
 export const VISIT_STATUS_LABEL = {
-  pending: "Pending",
+  pending: "Awaiting confirmation",
   confirmed: "Confirmed",
   rescheduled: "Rescheduled",
   completed: "Completed",

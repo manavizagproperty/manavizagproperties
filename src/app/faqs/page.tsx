@@ -21,7 +21,7 @@ const FAQS: { section: string; items: [string, string][] }[] = [
   {
     section: "Enquiries & visits",
     items: [
-      ["How do I schedule a visit?", "Open a property and choose “Schedule a Visit”. Pick a date and time slot, verify your mobile number with a one-time code and send the request. The owner confirms, reschedules or declines it and you're notified."],
+      ["How do I schedule a visit?", "Open a property and choose “Schedule a Visit”. Pick a date and time slot, enter your name and mobile number and tap “Book visit” — no sign-in or code needed. The owner or agent calls you to confirm, and you can check the status any time on the Track page with your booking reference."],
       ["Is a visit request a booking or token payment?", "No. Enquiries and visit requests are not purchase or rental agreements, and we don't take token payments."],
       ["How do I track my request without an account?", "Use the reference number you received on the Track page together with your mobile number."],
     ],

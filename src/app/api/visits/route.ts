@@ -4,10 +4,9 @@ import { randomReference } from "@/lib/auth/crypto";
 import { getCurrentUser } from "@/lib/auth/session";
 import { TIME_SLOTS, VISIT_BOOKING_DAYS_AHEAD, slotLabel } from "@/lib/constants";
 import { db, t } from "@/lib/db";
-import { formatDate, normalizePhone } from "@/lib/format";
+import { displayPhone, formatDate, normalizePhone } from "@/lib/format";
 import { notifyContact, notifyUser } from "@/lib/notify";
-import { badRequest, conflict, handler, json, notFound, pgErrorCode, readJson } from "@/lib/server/api";
-import { assertPhoneVerified } from "@/lib/server/contact";
+import { badRequest, clientIp, conflict, handler, json, notFound, pgErrorCode, readJson } from "@/lib/server/api";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { addDays, istMinutesNow, istToday, slotStartMinutes } from "@/lib/server/time";
 
@@ -20,16 +19,19 @@ const body = z.object({
   email: z.email().max(255).nullable().optional().or(z.literal("")),
   visitorsCount: z.number().int().min(1).max(10).default(1),
   message: z.string().trim().max(1000).nullable().optional(),
-  verificationToken: z.string().max(1000).nullable().optional(),
 });
 
-/** Request a property visit. Stored as "pending" until the owner/agent responds. */
+/**
+ * Book a property visit — open to everyone with just a name and mobile number (no sign-in, no OTP).
+ * The slot is held straight away; the booking stays "pending" until the owner/agent calls to confirm,
+ * reschedule or decline. Limits per connection and per number stop one person or bot filling the calendar.
+ */
 export const POST = handler(async (req: Request) => {
   const user = await getCurrentUser();
   const d = await readJson(req, body);
   const phone = normalizePhone(d.phone);
   if (!phone) throw badRequest("Enter a valid 10-digit mobile number.");
-  assertPhoneVerified(user, phone, d.verificationToken);
+  rateLimit(`visit-ip:${clientIp(req)}`, 10, 3600_000);
   rateLimit(`visit:${phone}`, 6, 24 * 3600_000);
 
   const today = istToday();
@@ -57,7 +59,7 @@ export const POST = handler(async (req: Request) => {
       ),
     )
     .limit(1);
-  if (dup) throw conflict("You already have an upcoming visit request for this property.");
+  if (dup) throw conflict("You already have a visit booked for this property. The owner or agent will call you to confirm.");
 
   let reference = "";
   try {
@@ -74,7 +76,8 @@ export const POST = handler(async (req: Request) => {
       timeSlot: d.timeSlot,
       visitorsCount: d.visitorsCount,
       message: d.message || null,
-      phoneVerified: true,
+      // Only a signed-in user's own verified number counts as verified; guest numbers are taken as given.
+      phoneVerified: Boolean(user?.phoneVerified && user.phone === phone),
     });
   } catch (e) {
     if (pgErrorCode(e) === "23505") throw conflict("Sorry, that slot was just booked. Please choose another time.");
@@ -84,14 +87,14 @@ export const POST = handler(async (req: Request) => {
   const when = `${formatDate(d.visitDate)}, ${slotLabel(d.timeSlot)}`;
   await notifyUser(p.ownerId, {
     type: "visit_requested",
-    title: "New visit request",
-    body: `${d.visitorName} would like to visit "${p.title}" on ${when}. Please confirm, reschedule or decline.`,
+    title: "New visit booked",
+    body: `${d.visitorName} (${displayPhone(phone)}) booked a visit to "${p.title}" on ${when}. Please call them to confirm, reschedule or decline.`,
     link: "/dashboard/visits?tab=requests",
   });
   const ack = {
     type: "visit_acknowledged" as const,
-    title: "Visit request received",
-    body: `Your request to visit "${p.title}" on ${when} was sent to the owner (ref ${reference}). You'll be notified when they respond.`,
+    title: "Visit booked",
+    body: `Your visit to "${p.title}" on ${when} is booked (ref ${reference}). The owner or agent will call you to confirm.`,
     link: user ? "/dashboard/visits" : `/track?ref=${reference}`,
   };
   if (user) await notifyUser(user.id, ack);
