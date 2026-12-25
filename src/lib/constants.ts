@@ -5,7 +5,7 @@ export const SITE = {
   shortName: "Mana Vizag",
   city: "Visakhapatnam",
   tagline: "Find your perfect property in Vizag",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:2056").replace(/\/$/, ""),
 };
 
 /** Approximate centre of the Visakhapatnam urban area and a box that covers the metro region. */

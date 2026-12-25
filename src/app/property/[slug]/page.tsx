@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { BadgeCheck, Bath, BedDouble, Building, CalendarDays, Check, Compass, FileText, Layers, MapPin, Ruler, ShieldCheck, Sofa, TriangleExclamationPoint } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { ContactPanel } from "@/components/property/contact-panel";
 import { Gallery } from "@/components/property/gallery";
 import { PropertyCard, purposeBadge } from "@/components/property/property-card";
 import { PropertyLocation, ViewTracker } from "@/components/property/property-location";
+import { ActivityChip, LiveViewersNow } from "@/components/property/live-viewers";
 import { SampleNotice } from "@/components/ui/misc";
 import { getCurrentUser, isAdmin } from "@/lib/auth/session";
 import {
@@ -23,7 +24,7 @@ import {
 } from "@/lib/constants";
 import { db, t } from "@/lib/db";
 import { codeFromSlug, getPropertyRowByCode, getSimilarProperties } from "@/lib/data/properties";
-import { cn, formatArea, formatDate, formatINR, formatPlotArea, formatPrice, plotRate, propertyHref } from "@/lib/format";
+import { cn, formatArea, formatDate, formatINR, formatPlotArea, formatPrice, plotRate, pluralize, propertyHref } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -74,10 +75,16 @@ export default async function PropertyPage({ params }: Props) {
   const canonical = propertyHref(p);
   if (`/property/${slug}` !== canonical) permanentRedirect(canonical);
 
-  const [similar, documents] = await Promise.all([
+  const [similar, documents, [visits]] = await Promise.all([
     getSimilarProperties({ id: p.id, purpose: p.purpose, price: p.price, categoryId: p.categoryId, localityId: p.localityId, bhk: p.bhk }),
     manager ? db.select().from(t.propertyDocuments).where(eq(t.propertyDocuments.propertyId, p.id)) : Promise.resolve([]),
+    // real interest shown under the title: visits booked (cancelled ones don't count)
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(t.visitBookings)
+      .where(and(eq(t.visitBookings.propertyId, p.id), inArray(t.visitBookings.status, ["pending", "confirmed", "rescheduled", "completed"]))),
   ]);
+  const visitsBooked = visits?.n ?? 0;
 
   const badge = purposeBadge(p);
   const area = formatArea(p.builtUpArea);
@@ -214,6 +221,13 @@ export default async function PropertyPage({ params }: Props) {
             {address ?? `${row.localityName}, Visakhapatnam${p.pinCode ? ` – ${p.pinCode}` : ""}`}
           </p>
           {!address && <p className="ml-6 mt-0.5 text-xs text-subtle">Exact address is shared by the owner on request.</p>}
+          {p.status === "approved" && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <LiveViewersNow propertyId={p.id} />
+              {p.viewCount > 0 && <ActivityChip icon="views">{pluralize(p.viewCount, "view", "views")}</ActivityChip>}
+              {visitsBooked > 0 && <ActivityChip icon="visits">{pluralize(visitsBooked, "visit booked", "visits booked")}</ActivityChip>}
+            </div>
+          )}
 
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {row.hasBedrooms && p.bhk != null && <Fact icon={BedDouble} label="Configuration" value={`${p.bhk} BHK`} />}

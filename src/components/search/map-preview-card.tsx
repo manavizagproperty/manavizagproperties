@@ -6,6 +6,7 @@ import { PRICE_SUFFIX } from "@/lib/constants";
 import type { MapMarker } from "@/lib/data/properties";
 import { cn, formatINR, formatPrice, plotRate, propertyHref } from "@/lib/format";
 import { areaLabel, purposeBadge } from "../property/property-card";
+import { PreviewActivity } from "../property/live-viewers";
 import { PropertyImage } from "../property/property-image";
 import { FavouriteButton } from "../property/shortlist-buttons";
 import { SampleNotice } from "../ui/misc";
@@ -46,6 +47,7 @@ export function MapPreviewCard({ m, onClose, onSchedule }: { m: MapMarker; onClo
           <Link href={href} className="line-clamp-1 text-sm font-bold hover:text-accent">
             {m.title}
           </Link>
+          <PreviewActivity id={m.id} />
           <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
             <MapPin size={12} /> {m.localityName} · {m.categoryName}
           </p>

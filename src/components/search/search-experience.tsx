@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Crosshair,
   House,
   List,
   LocateFixed,
@@ -36,6 +35,7 @@ import { EmptyState, Pagination, Spinner } from "../ui/misc";
 import { FilterPanel } from "./filter-panel";
 import { LocalityPicker } from "./locality-picker";
 import { MapPreviewCard } from "./map-preview-card";
+import { MapTypeFilter } from "./map-quick-filters";
 
 export interface SearchExperienceProps {
   filters: SearchFilters;
@@ -64,7 +64,6 @@ export function SearchExperience(props: SearchExperienceProps) {
   const [visitFor, setVisitFor] = useState<MapMarker | null>(null);
   const [searchOnMove, setSearchOnMove] = useState(layout === "map");
   const [pendingBbox, setPendingBbox] = useState<BBox | null>(null);
-  const [pickMode, setPickMode] = useState(false);
   const [userLoc, setUserLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [fullMap, setFullMap] = useState(false);
@@ -324,41 +323,27 @@ export function SearchExperience(props: SearchExperienceProps) {
         userLocation={userLoc}
         activeId={hovered}
         selectedId={selected}
-        pickMode={pickMode}
         onSelect={setSelected}
         onMove={onMove}
-        onPick={(lat, lng) => {
-          setPickMode(false);
-          apply({ lat, lng, radius: filters.radius ?? 2, place: "selected point", loc: [], bbox: undefined });
-        }}
       />
 
-      {/* Top controls */}
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-[500] flex flex-wrap items-start gap-2">
-        <label className="pointer-events-auto inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line bg-s1/95 px-3 text-xs font-semibold shadow-sm backdrop-blur">
-          <input type="checkbox" className="accent-[#0E6B5C]" checked={searchOnMove} onChange={(e) => setSearchOnMove(e.target.checked)} />
-          <span className="hidden sm:inline">Search as I move the map</span>
-          <span className="sm:hidden">Search on move</span>
-        </label>
-        <button
-          className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-s1/95 px-3 text-xs font-semibold shadow-sm backdrop-blur hover:bg-s1"
-          onClick={nearMe}
-          disabled={locating}
-        >
-          {locating ? <Spinner size={14} /> : <LocateFixed size={14} />} Near me
-        </button>
-        <button
-          className={cn(
-            "pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold shadow-sm backdrop-blur",
-            pickMode ? "border-coral bg-coral text-on" : "border-line bg-s1/95 hover:bg-s1",
-          )}
-          onClick={() => setPickMode((v) => !v)}
-          aria-pressed={pickMode}
-        >
-          <Crosshair size={14} />
-          <span className="hidden sm:inline">{pickMode ? "Click the map to choose a point" : "Search around a point"}</span>
-          <span className="sm:hidden">{pickMode ? "Tap the map" : "Pick point"}</span>
-        </button>
+      {/* Top controls (left of the zoom buttons): search options, then one-tap property types */}
+      <div className="pointer-events-none absolute left-3 right-14 top-3 z-[500] flex flex-col items-start gap-2">
+        <div className="flex flex-wrap items-start gap-2">
+          <label className="pointer-events-auto inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line bg-s1/95 px-3 text-xs font-semibold shadow-sm backdrop-blur">
+            <input type="checkbox" className="accent-[#0E6B5C]" checked={searchOnMove} onChange={(e) => setSearchOnMove(e.target.checked)} />
+            <span className="hidden sm:inline">Search as I move the map</span>
+            <span className="sm:hidden">Search on move</span>
+          </label>
+          <button
+            className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-s1/95 px-3 text-xs font-semibold shadow-sm backdrop-blur hover:bg-s1"
+            onClick={nearMe}
+            disabled={locating}
+          >
+            {locating ? <Spinner size={14} /> : <LocateFixed size={14} />} Near me
+          </button>
+        </div>
+        <MapTypeFilter filters={filters} apply={apply} categories={categories} />
       </div>
 
       {radius && (
@@ -378,7 +363,7 @@ export function SearchExperience(props: SearchExperienceProps) {
       )}
 
       {pendingBbox && !searchOnMove && (
-        <div className="absolute left-1/2 top-14 z-[500] -translate-x-1/2">
+        <div className="absolute left-1/2 top-[104px] z-[500] -translate-x-1/2">
           <button
             className="btn btn-dark btn-sm rounded-full shadow-[var(--shadow-lift)]"
             onClick={() => apply({ bbox: pendingBbox, loc: [], lat: undefined, lng: undefined, radius: undefined, place: undefined })}
@@ -389,7 +374,7 @@ export function SearchExperience(props: SearchExperienceProps) {
       )}
 
       {isPending && (
-        <div className="absolute left-1/2 top-14 z-[500] inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-s1 px-3 py-1.5 text-xs font-semibold shadow">
+        <div className="absolute left-1/2 top-[104px] z-[500] inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-s1 px-3 py-1.5 text-xs font-semibold shadow">
           <Spinner size={14} /> Updating
         </div>
       )}

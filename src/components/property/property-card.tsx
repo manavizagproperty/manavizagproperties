@@ -4,6 +4,7 @@ import { PRICE_SUFFIX } from "@/lib/constants";
 import type { PropertyCard as Card } from "@/lib/data/properties";
 import { cn, formatArea, formatINR, formatPlotArea, formatPrice, plotRate, propertyHref } from "@/lib/format";
 import { SampleNotice } from "../ui/misc";
+import { LiveViewersBadge } from "./live-viewers";
 import { PropertyImage } from "./property-image";
 import { CompareButton, FavouriteButton } from "./shortlist-buttons";
 
@@ -66,6 +67,7 @@ export function PropertyCard({
             <FavouriteButton id={p.id} title={p.title} />
           </div>
         </div>
+        <LiveViewersBadge id={p.id} className="pointer-events-none absolute bottom-3 left-3" />
         {p.imageCount > 1 && (
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white">
             <Camera size={12} /> {p.imageCount}

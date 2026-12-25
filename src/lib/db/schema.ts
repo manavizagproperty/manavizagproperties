@@ -397,6 +397,29 @@ export const recentlyViewed = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.propertyId] })],
 );
 
+/**
+ * "Viewing now": one row per browser per property, refreshed by a heartbeat while the page is open.
+ * viewer_id is a random ID the browser makes for itself — nothing personal is stored.
+ */
+export const propertyViewers = pgTable(
+  "property_viewers",
+  {
+    propertyId: uuid("property_id")
+      .notNull()
+      .references(() => properties.id, { onDelete: "cascade" }),
+    viewerId: varchar("viewer_id", { length: 40 }).notNull(),
+    lastSeen: timestamp("last_seen", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.propertyId, t.viewerId] }), index("property_viewers_seen_idx").on(t.propertyId, t.lastSeen)],
+);
+
+/** Nearby places from OpenStreetMap, stored per ~100 m grid cell so pages don't wait on slow public servers. */
+export const nearbyCache = pgTable("nearby_cache", {
+  key: varchar("key", { length: 32 }).primaryKey(),
+  places: jsonb("places").$type<unknown[]>().notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const enquiries = pgTable(
   "enquiries",
   {

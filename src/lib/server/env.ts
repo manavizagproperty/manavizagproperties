@@ -21,7 +21,7 @@ export function authSecret(): string {
   return "mana-vizag-dev-secret-do-not-use-in-production";
 }
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/$/, "");
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:2056").replace(/\/$/, "");
 
 export const integrations = {
   email: () => Boolean(process.env.RESEND_API_KEY),

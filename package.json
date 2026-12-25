@@ -4,16 +4,17 @@
   "private": true,
   "description": "Mana Vizag Properties — property marketplace for Visakhapatnam (buy, rent, lease, list).",
   "scripts": {
-    "dev": "npm run db:setup && next dev",
+    "dev": "npm run db:setup && next dev -p 2056",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 2056",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:setup": "tsx scripts/setup-db.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "tsx scripts/seed.ts --reset",
-    "db:remove-samples": "tsx scripts/remove-samples.ts"
+    "db:remove-samples": "tsx scripts/remove-samples.ts",
+    "nearby:refresh": "tsx scripts/refresh-nearby.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.1",

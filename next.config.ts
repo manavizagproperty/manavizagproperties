@@ -13,7 +13,7 @@ if (process.env.SUPABASE_URL) {
 const nextConfig: NextConfig = {
   // Canonical URLs, sitemap and emails use NEXT_PUBLIC_SITE_URL; on Netlify fall back to the site's own URL.
   env: {
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000",
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:2056",
   },
   // PGlite ships WASM + data files that must be loaded from node_modules at runtime.
   serverExternalPackages: ["@electric-sql/pglite", "pg"],

@@ -13,7 +13,7 @@ const FAQS: { section: string; items: [string, string][] }[] = [
     section: "Finding a property",
     items: [
       ["Is it free to search and contact owners?", "Yes. Searching, saving properties, comparing and sending enquiries are free."],
-      ["How does the map search work?", "Every listing is pinned at the location its owner provided. Search a locality or address, move the map with “Search as I move the map”, or use “Search around a point” to find properties within a chosen radius."],
+      ["How does the map search work?", "Every listing is pinned at the location its owner provided. Search a locality or address, move the map with “Search as I move the map”, or tap “Near me”. The buttons on the map filter by type — residential, plots, commercial or farm land."],
       ["What does “Verified” mean?", "Our team has checked the listing details against information supplied by the owner. It is not a legal title opinion — always verify documents yourself before paying."],
       ["Why do some listings say “Sample listing”?", "Those are demonstration listings used while the platform is being tested. They are not real offers and use stock photos."],
     ],

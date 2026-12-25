@@ -20,7 +20,7 @@ npm install
 npm run dev          # migrates + seeds the embedded database on first run, then starts Next.js
 ```
 
-Open http://localhost:3000.
+Open http://localhost:2056.
 
 To open it from a phone or another computer on the same Wi-Fi, start it with `npm run dev -- --hostname 0.0.0.0` and use the **Network** address it prints (e.g. `http://192.168.1.104:3000`).
 
@@ -83,7 +83,7 @@ Copy `.env.example` to `.env.local`. Everything is optional locally. Each servic
 
 | Area | Variables | Without it |
 |---|---|---|
-| Site URL | `NEXT_PUBLIC_SITE_URL` | Netlify's own site URL on Netlify, otherwise `http://localhost:3000` (used for canonical URLs, sitemap, OAuth, emails) |
+| Site URL | `NEXT_PUBLIC_SITE_URL` | Netlify's own site URL on Netlify, otherwise `http://localhost:2056` (used for canonical URLs, sitemap, OAuth, emails) |
 | Database | `DATABASE_URL` (or `NETLIFY_DATABASE_URL`), `DATABASE_SSL`, `PGLITE_DATA_DIR` | Embedded PGlite in `.data/pglite` locally; deployed builds stop with a clear error (blocked on Netlify/Vercel, and in production unless `ALLOW_PGLITE_IN_PRODUCTION=true`) |
 | Auth secret | `AUTH_SECRET` (≥ 16 chars) | Insecure dev secret locally; **required in production** |
 | Google login | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google button hidden. Redirect URI: `{SITE_URL}/api/auth/google/callback` |

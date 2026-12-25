@@ -17,6 +17,7 @@ export default function PrivacyPage() {
         <li>Enquiries and visit requests: the details you enter, the property concerned and status updates.</li>
         <li>Usage data: properties you save, compare or view while signed in, and basic technical logs (IP address, browser) used for security.</li>
         <li>Location: only when you choose “Near me” or “I&apos;m at the property”, and only in your browser for that action.</li>
+        <li>“Viewing now” counts: while a property page is open your browser sends an anonymous random ID every 30 seconds so we can show how many people are looking at that property at the same time. It is not linked to your account, is removed when you leave the page, and any leftovers are cleared automatically.</li>
       </ul>
       <h2>How we use it</h2>
       <ul>
